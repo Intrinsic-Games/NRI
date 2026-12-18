@@ -786,11 +786,34 @@ static Result NRI_CALL QueryVideoMemoryInfo(const Device& device, MemoryLocation
     return QueryVideoMemoryInfoDXGI(luid, memoryLocation, videoMemoryInfo);
 }
 
+static Result NRI_CALL QueryAllocatorMemoryInfo(const Device& device, MemoryLocation memoryLocation, AllocatorMemoryInfo& allocatorMemoryInfo) {
+    allocatorMemoryInfo = {};
+
+    D3D12MA::Allocator* vma = ((DeviceD3D12&)device).GetVma();
+
+    if (!vma)
+        return Result::UNSUPPORTED;
+
+    D3D12MA::Budget local = {};
+    D3D12MA::Budget nonLocal = {};
+    vma->GetBudget(&local, &nonLocal);
+
+    bool isLocal = memoryLocation == MemoryLocation::DEVICE || memoryLocation == MemoryLocation::DEVICE_UPLOAD;
+    const D3D12MA::Statistics& statistics = isLocal ? local.Stats : nonLocal.Stats;
+    allocatorMemoryInfo.blockSize = statistics.BlockBytes;
+    allocatorMemoryInfo.allocationSize = statistics.AllocationBytes;
+    allocatorMemoryInfo.blockNum = statistics.BlockCount;
+    allocatorMemoryInfo.allocationNum = statistics.AllocationCount;
+
+    return Result::SUCCESS;
+}
+
 Result DeviceD3D12::FillFunctionTable(HelperInterface& table) const {
     table.CalculateAllocationNumber = ::CalculateAllocationNumber;
     table.AllocateAndBindMemory = ::AllocateAndBindMemory;
     table.UploadData = ::UploadData;
     table.QueryVideoMemoryInfo = ::QueryVideoMemoryInfo;
+    table.QueryAllocatorMemoryInfo = ::QueryAllocatorMemoryInfo;
 
     return Result::SUCCESS;
 }

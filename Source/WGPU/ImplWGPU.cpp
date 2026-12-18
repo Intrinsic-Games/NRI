@@ -780,11 +780,18 @@ static Result NRI_CALL QueryVideoMemoryInfo(const Device&, MemoryLocation, Video
     return Result::SUCCESS;
 }
 
+static Result NRI_CALL QueryAllocatorMemoryInfo(const Device&, MemoryLocation, AllocatorMemoryInfo& allocatorMemoryInfo) {
+    allocatorMemoryInfo = {};
+
+    return Result::UNSUPPORTED;
+}
+
 Result DeviceWGPU::FillFunctionTable(HelperInterface& table) const {
     table.CalculateAllocationNumber = ::CalculateAllocationNumber;
     table.AllocateAndBindMemory = ::AllocateAndBindMemory;
     table.UploadData = ::UploadData;
     table.QueryVideoMemoryInfo = ::QueryVideoMemoryInfo;
+    table.QueryAllocatorMemoryInfo = ::QueryAllocatorMemoryInfo;
 
     return Result::SUCCESS;
 }
