@@ -3362,6 +3362,33 @@ NRI_INLINE Result DeviceVK::QueryVideoMemoryInfo(MemoryLocation memoryLocation, 
     return Result::SUCCESS;
 }
 
+NRI_INLINE Result DeviceVK::QueryAllocatorMemoryInfo(MemoryLocation memoryLocation, AllocatorMemoryInfo& allocatorMemoryInfo) const {
+    allocatorMemoryInfo = {};
+
+    if (!m_Vma)
+        return Result::UNSUPPORTED;
+
+    VmaBudget budgets[VK_MAX_MEMORY_HEAPS] = {};
+    vmaGetHeapBudgets(m_Vma, budgets);
+
+    bool isLocal = memoryLocation == MemoryLocation::DEVICE || memoryLocation == MemoryLocation::DEVICE_UPLOAD;
+
+    for (uint32_t i = 0; i < m_MemoryProps.memoryHeapCount; i++) {
+        bool state = m_MemoryProps.memoryHeaps[i].flags & VK_MEMORY_HEAP_DEVICE_LOCAL_BIT;
+
+        if (state != isLocal)
+            continue;
+
+        const VmaStatistics& statistics = budgets[i].statistics;
+        allocatorMemoryInfo.blockSize += statistics.blockBytes;
+        allocatorMemoryInfo.allocationSize += statistics.allocationBytes;
+        allocatorMemoryInfo.blockNum += statistics.blockCount;
+        allocatorMemoryInfo.allocationNum += statistics.allocationCount;
+    }
+
+    return Result::SUCCESS;
+}
+
 NRI_INLINE Result DeviceVK::BindAccelerationStructureMemory(const BindAccelerationStructureMemoryDesc* bindAccelerationStructureMemoryDescs, uint32_t bindAccelerationStructureMemoryDescNum) {
     Scratch<BindBufferMemoryDesc> bufferMemoryBindingDescs = NRI_ALLOCATE_SCRATCH(*this, BindBufferMemoryDesc, bindAccelerationStructureMemoryDescNum);
     for (uint32_t i = 0; i < bindAccelerationStructureMemoryDescNum; i++) {

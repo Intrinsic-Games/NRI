@@ -13,6 +13,14 @@ NriStruct(VideoMemoryInfo) {
     uint64_t usageSize;     // specifies the application’s current video memory usage
 };
 
+// Totals of the memory allocator (VMA or D3D12MA) over the heaps of a location. Allocations made with "vma.enable = false" are not included
+NriStruct(AllocatorMemoryInfo) {
+    uint64_t blockSize;      // native memory objects the allocator holds, its dedicated allocations included
+    uint64_t allocationSize; // allocations inside them; "blockSize - allocationSize" is allocated but unused
+    uint32_t blockNum;
+    uint32_t allocationNum;
+};
+
 NriStruct(TextureSubresourceUploadDesc) {
     const void* slices;
     uint32_t sliceNum;
@@ -65,6 +73,7 @@ NriStruct(HelperInterface) {
 
     // Information about video memory
     Nri(Result) (NRI_CALL *QueryVideoMemoryInfo)    (const NriRef(Device) device, Nri(MemoryLocation) memoryLocation, NriOut NriRef(VideoMemoryInfo) videoMemoryInfo);
+    Nri(Result) (NRI_CALL *QueryAllocatorMemoryInfo)(const NriRef(Device) device, Nri(MemoryLocation) memoryLocation, NriOut NriRef(AllocatorMemoryInfo) allocatorMemoryInfo); // UNSUPPORTED without an allocator
 };
 
 // Format utilities

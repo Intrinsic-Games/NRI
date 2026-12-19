@@ -1055,9 +1055,16 @@ static Result NRI_CALL QueryVideoMemoryInfo(const Device& device, MemoryLocation
     return ((const DeviceMetal&)device).QueryVideoMemoryInfo(memoryLocation, videoMemoryInfo);
 }
 
+static Result NRI_CALL QueryAllocatorMemoryInfo(const Device&, MemoryLocation, AllocatorMemoryInfo& allocatorMemoryInfo) {
+    allocatorMemoryInfo = {};
+
+    return Result::UNSUPPORTED;
+}
+
 Result DeviceMetal::FillFunctionTable(HelperInterface& table) const {
     table.UploadData = ::UploadData;
     table.QueryVideoMemoryInfo = ::QueryVideoMemoryInfo;
+    table.QueryAllocatorMemoryInfo = ::QueryAllocatorMemoryInfo;
 
     return Result::SUCCESS;
 }

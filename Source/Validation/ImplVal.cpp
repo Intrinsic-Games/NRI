@@ -1513,9 +1513,16 @@ static Result NRI_CALL QueryVideoMemoryInfo(const Device& device, MemoryLocation
     return deviceVal.GetHelperInterfaceImpl().QueryVideoMemoryInfo(deviceVal.GetImpl(), memoryLocation, videoMemoryInfo);
 }
 
+static Result NRI_CALL QueryAllocatorMemoryInfo(const Device& device, MemoryLocation memoryLocation, AllocatorMemoryInfo& allocatorMemoryInfo) {
+    DeviceVal& deviceVal = (DeviceVal&)device;
+
+    return deviceVal.GetHelperInterfaceImpl().QueryAllocatorMemoryInfo(deviceVal.GetImpl(), memoryLocation, allocatorMemoryInfo);
+}
+
 Result DeviceVal::FillFunctionTable(HelperInterface& table) const {
     table.UploadData = ::UploadData;
     table.QueryVideoMemoryInfo = ::QueryVideoMemoryInfo;
+    table.QueryAllocatorMemoryInfo = ::QueryAllocatorMemoryInfo;
 
     return Result::SUCCESS;
 }
